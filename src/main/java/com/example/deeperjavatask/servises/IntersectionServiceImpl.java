@@ -90,6 +90,10 @@ public class IntersectionServiceImpl implements IntersectionService {
             if (!isPerpendicular(current, next)) {
                 throw new IllegalArgumentException("Square must have 90-degree angles");
             }
+
+            if (!isConnected(current, next)) {
+                throw new IllegalArgumentException("Square sides must connect end-to-start in order");
+            }
         }
     }
 
@@ -115,5 +119,10 @@ public class IntersectionServiceImpl implements IntersectionService {
         double dy2 = l2.endingPoint().y() - l2.startingPoint().y();
 
         return Math.abs(dx1 * dx2 + dy1 * dy2) < 0.001;
+    }
+
+    private boolean isConnected(LineDto current, LineDto next) {
+        return current.endingPoint().x() == next.startingPoint().x()
+                && current.endingPoint().y() == next.startingPoint().y();
     }
 }

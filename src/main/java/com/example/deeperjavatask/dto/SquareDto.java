@@ -20,8 +20,6 @@ public class SquareDto {
     private LineDto sideD;
 
     public List<LineDto> getLines() {
-        return Stream.of(sideA, sideB, sideC, sideD)
-                .filter(Objects::nonNull)
-                .toList();
+        return Stream.of(sideA, sideB, sideC, sideD).filter(Objects::nonNull).toList();
     }
 }

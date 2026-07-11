@@ -88,6 +88,21 @@ public class IntersectionServiceImplTest {
     }
 
     @Test
+    void shouldThrowException_whenSquareSidesAreDisconnected() {
+        SquareDto badSquare = new SquareDto();
+        badSquare.setSideA(new LineDto(new PointDto(0, 0), new PointDto(10, 0)));
+        badSquare.setSideB(new LineDto(new PointDto(10, 0), new PointDto(10, 10)));
+        badSquare.setSideC(new LineDto(new PointDto(100, 10), new PointDto(90, 10)));
+        badSquare.setSideD(new LineDto(new PointDto(0, 10), new PointDto(0, 0)));
+
+        assertThatThrownBy(() ->
+                intersectionService.findIntersection(new IntersectionRequest(badSquare, crossingLine))
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("connect");
+    }
+
+    @Test
     void shouldThrowException_whenRequestIsNull() {
         assertThatThrownBy(() -> intersectionService.findIntersection(null))
                 .isInstanceOf(IllegalArgumentException.class)

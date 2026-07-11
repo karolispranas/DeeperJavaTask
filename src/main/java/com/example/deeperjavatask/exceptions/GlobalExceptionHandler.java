@@ -21,4 +21,10 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(Map.of("error", "Validation Error", "message", ex.getMessage()));
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleUnexpectedError(Exception ex) {
+        return ResponseEntity.internalServerError()
+                .body(Map.of("error", "Internal Server Error", "message", "An unexpected error occurred"));
+    }
 }

@@ -1,3 +1,9 @@
 package com.example.deeperjavatask.dto;
 
-public record LineDto(PointDto startingPoint, PointDto endingPoint) {}
+import jakarta.validation.constraints.NotNull;
+
+public record LineDto(
+        @NotNull(message = "Line starting point is required") PointDto startingPoint,
+        @NotNull(message = "Line ending point is required") PointDto endingPoint
+) {}
+
