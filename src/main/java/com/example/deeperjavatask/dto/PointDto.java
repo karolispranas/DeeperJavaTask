@@ -1,4 +1,3 @@
 package com.example.deeperjavatask.dto;
 
-public class PointDto {
-}
+public record PointDto(double x, double y) {}

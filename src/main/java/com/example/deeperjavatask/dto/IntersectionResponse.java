@@ -1,4 +1,5 @@
 package com.example.deeperjavatask.dto;
 
-public class IntersectionResponse {
-}
+import java.util.List;
+
+public record IntersectionResponse(List<IntersectionPointDto> points, String message) {}

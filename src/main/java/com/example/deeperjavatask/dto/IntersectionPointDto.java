@@ -1,10 +1,9 @@
 package com.example.deeperjavatask.dto;
 
-import lombok.Data;
+public record IntersectionPointDto(double x, double y) {
 
-@Data
-public class IntersectionPoint {
-
-    private double x;
-    private double y;
+    @Override
+    public String toString() {
+        return String.format("(%.2f, %.2f)", x, y);
+    }
 }

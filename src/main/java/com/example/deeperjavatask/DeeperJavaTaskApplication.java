@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class DeeperJavaTaskApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(DeeperJavaTaskApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(DeeperJavaTaskApplication.class, args);
+    }
 
 }
