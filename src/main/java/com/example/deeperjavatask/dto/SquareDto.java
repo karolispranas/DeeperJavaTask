@@ -1,25 +1,17 @@
 package com.example.deeperjavatask.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
 
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Stream;
 
-@Data
-public class SquareDto {
-
-    @NotNull
-    private LineDto sideA;
-    @NotNull
-    private LineDto sideB;
-    @NotNull
-    private LineDto sideC;
-    @NotNull
-    private LineDto sideD;
-
+public record SquareDto(
+        @NotNull(message = "sideA is required") @Valid LineDto sideA,
+        @NotNull(message = "sideB is required") @Valid LineDto sideB,
+        @NotNull(message = "sideC is required") @Valid LineDto sideC,
+        @NotNull(message = "sideD is required") @Valid LineDto sideD
+) {
     public List<LineDto> getLines() {
-        return Stream.of(sideA, sideB, sideC, sideD).filter(Objects::nonNull).toList();
+        return List.of(sideA, sideB, sideC, sideD);
     }
 }

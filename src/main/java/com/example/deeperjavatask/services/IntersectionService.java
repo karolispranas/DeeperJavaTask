@@ -1,4 +1,4 @@
-package com.example.deeperjavatask.servises;
+package com.example.deeperjavatask.services;
 
 import com.example.deeperjavatask.dto.IntersectionRequest;
 import com.example.deeperjavatask.dto.IntersectionResponse;

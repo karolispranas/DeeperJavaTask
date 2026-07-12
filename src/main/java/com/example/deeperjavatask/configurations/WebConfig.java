@@ -6,11 +6,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.io.Serializable;
-
 @Configuration
 @RequiredArgsConstructor
-public class WebConfig implements WebMvcConfigurer, Serializable {
+public class WebConfig implements WebMvcConfigurer {
 
     private final RequestCounterInterceptor requestCounterInterceptor;
 

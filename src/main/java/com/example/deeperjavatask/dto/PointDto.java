@@ -1,3 +1,8 @@
 package com.example.deeperjavatask.dto;
 
-public record PointDto(double x, double y) {}
+import jakarta.validation.constraints.NotNull;
+
+public record PointDto(
+        @NotNull(message = "x is required") Double x,
+        @NotNull(message = "y is required") Double y
+) {}

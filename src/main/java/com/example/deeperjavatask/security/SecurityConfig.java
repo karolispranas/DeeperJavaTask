@@ -18,20 +18,20 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final String USERNAME ="User";
+    private static final String USERNAME = "User";
 
-    private final String PASSWORD = "SecurePassword";
+    private static final String PASSWORD = "SecurePassword";
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/intersections").permitAll()
-                        .requestMatchers("/api/stats").authenticated()
-                        .anyRequest().authenticated()
-                )
-                .httpBasic(Customizer.withDefaults());
+            .csrf(AbstractHttpConfigurer::disable)
+            .authorizeHttpRequests(auth -> auth
+                    .requestMatchers("/api/intersections").permitAll()
+                    .requestMatchers("/api/stats").authenticated()
+                    .anyRequest().authenticated()
+            )
+            .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }

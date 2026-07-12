@@ -9,27 +9,27 @@ A Spring Boot REST API that determines whether a line segment intersects a squar
 * Calculate the intersection points between a line segment and a square
 * Returns up to two unique intersection points
 * Validates that the supplied square is geometrically valid:
-
-    * Exactly four sides
-    * Equal side lengths
-    * 90° angles
-    * Connected edges
+  * Exactly four sides
+  * Equal side lengths
+  * 90° angles
+  * Connected edges
 * Validates that input lines are not invalid
+* Validates that every point supplied in the request has both `x` and `y` present
 
 ---
 
 ## Technology Stack
 
-* Java 17+
+* Java 17
 * Spring Boot
 * Maven
 * Lombok
 
 ---
 
-# API
+## API
 
-## Calculate Intersections
+### Calculate Intersections
 
 **POST**
 
@@ -37,88 +37,50 @@ A Spring Boot REST API that determines whether a line segment intersects a squar
 /api/intersections
 ```
 
-### Request
+#### Request
 
 ```json
 {
   "square": {
     "sideA": {
-      "startingPoint": {
-        "x": 0,
-        "y": 0
-      },
-      "endingPoint": {
-        "x": 10, 
-        "y": 0
-      }
+      "startingPoint": { "x": 0, "y": 0 },
+      "endingPoint": { "x": 10, "y": 0 }
     },
     "sideB": {
-      "startingPoint": {
-        "x": 10,
-        "y": 0
-      },
-      "endingPoint": {
-        "x": 10,
-        "y": 10
-      }
+      "startingPoint": { "x": 10, "y": 0 },
+      "endingPoint": { "x": 10, "y": 10 }
     },
     "sideC": {
-      "startingPoint": {
-        "x": 10,
-        "y": 10
-      },
-      "endingPoint": {
-        "x": 0,
-        "y": 10
-      }
+      "startingPoint": { "x": 10, "y": 10 },
+      "endingPoint": { "x": 0, "y": 10 }
     },
     "sideD": {
-      "startingPoint": {
-        "x": 0,
-        "y": 10
-      },
-      "endingPoint": {
-        "x": 0,
-        "y": 0
-      }
+      "startingPoint": { "x": 0, "y": 10 },
+      "endingPoint": { "x": 0, "y": 0 }
     }
   },
   "line": {
-    "startingPoint": {
-      "x": -5,
-      "y": 5
-    },
-    "endingPoint": {
-      "x": 15,
-      "y": 5
-    }
+    "startingPoint": { "x": -5, "y": 5 },
+    "endingPoint": { "x": 15, "y": 5 }
   }
 }
 ```
 
-### Example Response
+#### Example Response
 
 ```json
 {
   "points": [
-    {
-      "x": 0.0,
-      "y": 5.0
-    },
-    {
-      "x": 10.0,
-      "y": 5.0
-    }
+    { "x": 0.0, "y": 5.0 },
+    { "x": 10.0, "y": 5.0 }
   ],
-  "message": "The line intersects the square in 2 point(s): (0.0, 5.0), (10.0, 5.0)"
+  "message": "The line intersects the square in 2 point(s): (0.00, 5.00), (10.00, 5.00)"
 }
 ```
 
----
+### Active Request Statistics
 
-## Active Request Statistics
-
-Returns the number of HTTP requests currently being processed by the application.
+Returns the number of HTTP requests currently being processed by the application. Requires HTTP Basic authentication.
 
 **GET**
 
@@ -126,7 +88,7 @@ Returns the number of HTTP requests currently being processed by the application
 /api/stats
 ```
 
-### Example Response
+#### Example Response
 
 ```json
 {
@@ -136,7 +98,14 @@ Returns the number of HTTP requests currently being processed by the application
 
 ---
 
-# Running the Application
+## Running the Application
+
+### Prerequisites
+
+* Java 17 or later
+* Maven 3.9+ (or use the included `./mvnw` wrapper)
+
+### Steps
 
 Clone the repository:
 
@@ -165,9 +134,17 @@ http://localhost:8080
 
 ---
 
-# Testing
+## Testing
 
-### Test the intersection endpoint
+### Run the automated test suite
+
+```bash
+mvn test
+```
+
+This runs the unit tests (geometry, validation, request counter concurrency) and the `@WebMvcTest` slice covering both endpoints.
+
+### Manually test the intersection endpoint
 
 ```bash
 curl -X POST http://localhost:8080/api/intersections \
@@ -201,7 +178,7 @@ src
     │       ├── configurations
     │       │   └── WebConfig
     │       ├── controllers
-    │       │   └── Controller
+    │       │   └── IntersectionController
     │       ├── dto
     │       │   ├── IntersectionPointDto
     │       │   ├── IntersectionRequest
@@ -227,9 +204,13 @@ src
 
 ---
 
-# Validation
+## Validation
 
-Before performing the intersection calculation, the application validates that:
+Two layers of validation run before an intersection is calculated:
+
+**Field-level (Bean Validation)** — enforced via `@NotNull`/`@Valid` on the DTOs themselves, so a malformed request (e.g. a point missing its `y` field) is rejected before it ever reaches the service layer.
+
+**Business-rule (service-level)** — the service additionally checks that:
 
 * The request body is not null.
 * The square is present.
@@ -240,47 +221,52 @@ Before performing the intersection calculation, the application validates that:
 * Adjacent sides are connected.
 * The input line contains two distinct points.
 
-Invalid requests result in an `IllegalArgumentException`.
+Business-rule violations raise an `InvalidGeometryException`, mapped to a `400 Bad Request`. This is kept distinct from a generic `IllegalArgumentException` so that an accidental bug elsewhere in the app can't be mistaken for a caller input error — only `InvalidGeometryException` means "the request was invalid"; anything else is treated as an unexpected server error (`500`).
 
 ---
 
-# Request Counter
+## Known Limitations
 
-The application uses a Spring `HandlerInterceptor` to monitor active HTTP requests.
+* **Collinear/overlapping segments.** If the input line runs exactly along one of the square's edges, the API reports "no intersection" rather than describing the overlapping segment. This is a deliberate simplification, not an oversight — see `GeometryUtilsTest` for the case this covers.
+* **Square side order matters.** `sideA` → `sideB` → `sideC` → `sideD` must be supplied in order, each ending where the next one starts (clockwise or counter-clockwise, either is fine, but consistently). A geometrically identical square described out of order or with reversed winding will be rejected.
 
-For every incoming request:
+---
+
+## Request Counter
+
+The application uses a Spring `HandlerInterceptor` to monitor active HTTP requests:
 
 1. The request counter is incremented before the request reaches the controller.
 2. The request is processed.
 3. The counter is decremented after the response has been completed.
 
-The `/api/stats` endpoint exposes the current number of active requests.
+The counter is a thread-safe `AtomicInteger`, and `/api/stats` exposes its current value.
 
 ---
 
-# Architecture Overview
+## Architecture Overview
 
 The application follows a layered architecture to separate responsibilities and keep the codebase maintainable.
 
 ```
-                    HTTP Request
-                          │
-                          ▼
-                      Controller
-                          │
-          ┌───────────────┴───────────────┐
-          ▼                               ▼
-IntersectionService            RequestCounterService
-          │
-          ▼
-     GeometryUtils
-```
-
+                      HTTP Request
+                            │
+                            ▼
+                        IntersectionController
+                            │
+            ┌───────────────┴───────────────┐
+            ▼                               ▼
+  IntersectionService            RequestCounterService
+            │
+            ▼
+       GeometryUtils
+```    
+                                       
 ### Components
 
 | Component | Responsibility |
 |-----------|----------------|
-| **Controller** | Exposes REST endpoints and delegates business logic to the service layer. |
+| **IntersectionController** | Exposes REST endpoints and delegates business logic to the service layer. |
 | **IntersectionService** | Validates incoming requests, coordinates the intersection calculation, and builds the response. |
 | **GeometryUtils** | Contains reusable geometric algorithms such as line intersection and point comparison. |
 | **RequestCounterInterceptor** | Intercepts every HTTP request to keep track of currently active requests. |
@@ -288,22 +274,13 @@ IntersectionService            RequestCounterService
 | **GlobalExceptionHandler** | Converts application exceptions into meaningful HTTP responses. |
 | **SecurityConfig** | Configures HTTP Basic authentication for protected endpoints. |
 
-The application intentionally separates business logic from utility methods and HTTP-specific concerns to improve readability, maintainability, and testability.
-
 ---
 
-# Design Decisions
+## Design Decisions
 
 ### Layered Architecture
 
-The project follows the common Spring Boot layered architecture:
-
-- Controller layer for handling HTTP requests.
-- Service layer for business logic.
-- Utility layer for reusable geometry algorithms.
-- Infrastructure layer for request tracking and security.
-
-This keeps each class focused on a single responsibility.
+The project follows the common Spring Boot layered architecture — controller, service, utility, and infrastructure (request tracking, security) — so each class stays focused on a single responsibility. See [Architecture Overview](#architecture-overview) for what each layer contains.
 
 ### Geometry Utilities
 
@@ -311,31 +288,21 @@ The geometric calculations are isolated inside `GeometryUtils` rather than being
 
 ### Request Tracking
 
-Request tracking is implemented using a Spring `HandlerInterceptor`.
-
-Using an interceptor allows request counting to happen transparently before and after controller execution without introducing tracking logic into the controller or service classes.
+Request tracking uses a Spring `HandlerInterceptor` rather than logic embedded in the controller or service, so counting happens transparently and can't be accidentally bypassed by a future endpoint. See [Request Counter](#request-counter) for the mechanism.
 
 ### Validation
 
-The service validates that the supplied square is geometrically correct before performing any calculations. This prevents invalid inputs from producing misleading results.
-
-Validation includes:
-
-- Equal side lengths
-- Connected sides
-- Right angles
-- Non-zero length line segments
+Validating the square's geometry before attempting any calculation means an invalid input fails fast with a clear reason, rather than producing a misleading or silently-wrong result. See [Validation](#validation) for the specific rules enforced.
 
 ---
 
-# Motivation Behind Libraries
+## Motivation Behind Libraries
 
 | Library | Reason |
 |----------|--------|
 | **Spring Boot** | Provides a mature framework for building RESTful applications with minimal configuration. |
 | **Spring MVC** | Used for implementing REST controllers and request handling. |
 | **Spring Security** | Secures the statistics endpoint using HTTP Basic authentication. |
+| **Spring Validation** | Powers the field-level `@NotNull`/`@Valid` checks on the request DTOs, so malformed input is rejected before it reaches business logic. |
 | **Lombok** | Reduces boilerplate code by generating constructors and getters automatically. |
-
----
-
+| **JUnit 5 / AssertJ / Mockito** (via `spring-boot-starter-test`) | Used for unit and slice tests — AssertJ's fluent assertions for readability, Mockito for isolating the service from `GeometryUtils` in interaction tests. |

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class GeometryUtils {
 
+    private static final double SAME_POINT_EPSILON = 1e-9;
+
     public IntersectionPointDto findIntersection(LineDto l1, LineDto l2) {
         PointDto a = l1.startingPoint();
         PointDto b = l1.endingPoint();
@@ -29,10 +31,14 @@ public class GeometryUtils {
         double py = ((x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)) / denominator;
 
         if (isOnSegment(px, py, l1) && isOnSegment(px, py, l2)) {
-            return new IntersectionPointDto(px, py);
+            return new IntersectionPointDto(normalizeZero(px), normalizeZero(py));
         }
 
         return null;
+    }
+
+    private double normalizeZero(double value) {
+        return value == 0.0 ? 0.0 : value;
     }
 
     private boolean isOnSegment(double px, double py, LineDto line) {
@@ -46,6 +52,6 @@ public class GeometryUtils {
     }
 
     public boolean samePoint(IntersectionPointDto p1, IntersectionPointDto p2) {
-        return p1.x() == p2.x() && p1.y() == p2.y();
+        return Math.abs(p1.x() - p2.x()) < SAME_POINT_EPSILON && Math.abs(p1.y() - p2.y()) < SAME_POINT_EPSILON;
     }
 }
